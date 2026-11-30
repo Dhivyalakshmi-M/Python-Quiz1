@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Quiz: Variables, Input/Output and Operators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b2333; --muted:#5b6578; --line:#d9dee7;
+  --blue:#2b5c9e; --blue-ink:#ffffff; --yellow:#ffd43b; --yellow-soft:#fff6cf;
+  --good:#1d7a46; --good-bg:#e3f4ea; --bad:#b3261e; --bad-bg:#fbe7e5; --code-bg:#eef1f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#141a26; --card:#1d2535; --ink:#e8ecf4; --muted:#a2adc2; --line:#34405a;
+    --blue:#6fa3e8; --blue-ink:#101725; --yellow:#ffd43b; --yellow-soft:#3a3418;
+    --good:#6fd49b; --good-bg:#17382a; --bad:#ff8f87; --bad-bg:#431f1d; --code-bg:#2a3449;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.55;min-height:100vh}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.88em;background:var(--code-bg);padding:.1em .4em;border-radius:4px}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--blue) 50%,var(--yellow) 50%);flex:none}
+header.top h1{font-size:1.1rem;margin:0;line-height:1.25}
+header.top p{margin:0;color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+h2{margin:0 0 8px;font-size:1.6rem;line-height:1.25}
+.muted{color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px;padding:0;list-style:none}
+.facts li{background:var(--yellow-soft);border-radius:8px;padding:6px 12px;font-size:.9rem}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus{outline:3px solid var(--yellow);border-color:var(--blue)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--blue);padding:11px 20px;background:var(--blue);color:var(--blue-ink);font-weight:700}
+button.ghost{background:transparent;color:var(--blue)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.opt:focus-within,.dot:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.err{color:var(--bad);min-height:1.4em;margin:8px 0 0;font-size:.95rem}
+.hidden{display:none}
+
+/* quiz */
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;color:var(--muted)}
+.qtext{font-size:1.25rem;font-weight:700;margin:14px 0 18px;line-height:1.45}
+.opts{display:grid;gap:10px;margin:0;padding:0;border:0}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.opt:hover{border-color:var(--blue)}
+.opt input{margin-top:5px;accent-color:var(--blue);width:18px;height:18px;flex:none}
+.opt.sel{border-color:var(--blue);background:var(--yellow-soft)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:26px}
+.dot{padding:6px 0;font-size:.85rem;border-radius:8px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:400}
+.dot.done{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.dot.cur{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow)}
+
+/* result */
+.score{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
+.score b{font-size:3.4rem;line-height:1}
+.score span{font-size:1.4rem;color:var(--muted)}
+.grade{display:inline-block;background:var(--yellow);color:#1b2333;font-weight:700;border-radius:8px;padding:4px 12px;margin:6px 0 16px}
+.topics{display:grid;gap:12px;margin:18px 0 26px}
+.trow{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:.95rem}
+.trow .tb{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.trow .tb i{display:block;height:100%;background:var(--blue)}
+.rev{border-top:1px solid var(--line);padding:18px 0}
+.rev h3{margin:0 0 8px;font-size:1.02rem;line-height:1.45}
+.rev .ans{padding:8px 12px;border-radius:8px;margin:6px 0;font-size:.97rem}
+.rev .ok{background:var(--good-bg);color:var(--good)}
+.rev .no{background:var(--bad-bg);color:var(--bad)}
+.rev .ex{color:var(--muted);font-size:.93rem;margin-top:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:560px){
+  .card{padding:20px}
+  .trow{grid-template-columns:1fr 60px}.trow .tb{grid-column:1/-1;order:3}
+  .dots{grid-template-columns:repeat(6,1fr)}
+}
+@media print{ .actions,.nav,header.top{display:none} body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>Python Basics Quiz</h1>
+      <p>Variables, input/output and operators</p>
+    </div>
+  </header>
+
+  <!-- Start -->
+  <section id="start" class="card">
+    <h2>Test your Python basics</h2>
+    <p class="muted">Answer 30 multiple-choice questions. You get your marks and the correct answers at the end.</p>
+    <ul class="facts">
+      <li>30 questions</li>
+      <li>1 mark each</li>
+      <li>No negative marking</li>
+    </ul>
+    <label class="f" for="name">Your name</label>
+    <input type="text" id="name" maxlength="40" autocomplete="name" placeholder="Type your name">
+    <p class="err" id="nameErr"></p>
+    <button id="startBtn">Start quiz</button>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="card hidden" aria-live="polite">
+    <div class="meta"><span id="topicLbl"></span><span id="countLbl"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="qtext" id="qText"></div>
+    <fieldset class="opts" id="opts" style="min-width:0"></fieldset>
+    <div class="nav">
+      <button class="ghost" id="prevBtn">Previous</button>
+      <button id="nextBtn">Next</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <p class="err" id="submitErr"></p>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="card hidden">
+    <h2 id="rName"></h2>
+    <div class="score"><b id="rScore"></b><span id="rOut"></span></div>
+    <div class="grade" id="rGrade"></div>
+    <p class="muted" id="rMsg"></p>
+    <div class="topics" id="rTopics"></div>
+    <div class="actions">
+      <button id="retryBtn">Try again</button>
+      <button class="ghost" id="printBtn">Print or save as PDF</button>
+    </div>
+    <h2 style="margin-top:34px">Review your answers</h2>
+    <div id="review"></div>
+  </section>
+</div>
+
+<script>
+/* ---------- Question bank: 30 questions, 4 options each ---------- */
+/* a = index (0-3) of the correct option */
+const QUESTIONS = [
+  /* ===== Variables (1-10) ===== */
+  {t:"Variables", q:"Which of these is a valid variable name in Python?",
+   o:["2name","my-name","_count","class"], a:2,
+   e:"Names can start with a letter or underscore. `2name` starts with a digit, `my-name` has a hyphen, and `class` is a reserved keyword."},
+  {t:"Variables", q:"Python is a ______ typed language, so you do not declare a variable's type.",
+   o:["statically","dynamically","manually","never"], a:1,
+   e:"Python decides the type from the value at run time, so it is dynamically typed."},
+  {t:"Variables", q:"What is the output of `print(type(3.0))`?",
+   o:["<class 'int'>","<class 'float'>","<class 'str'>","<class 'double'>"], a:1,
+   e:"A number with a decimal point is a `float`, even when the decimal part is zero."},
+  {t:"Variables", q:"What is the output? `x = 5; x = \"hi\"; print(type(x))`",
+   o:["<class 'int'>","<class 'float'>","<class 'str'>","Error"], a:2,
+   e:"A variable can be reassigned to a value of another type. After the second line, `x` holds a string."},
+  {t:"Variables", q:"In Python, the variables `Age` and `age` are:",
+   o:["The same variable","Two different variables","An error","Both are converted to lowercase"], a:1,
+   e:"Variable names are case-sensitive, so `Age` and `age` are different."},
+  {t:"Variables", q:"What is the output? `a, b = 1, 2; print(a + b)`",
+   o:["12","3","(1, 2)","Error"], a:1,
+   e:"Multiple assignment gives `a = 1` and `b = 2`. Then `1 + 2` is 3."},
+  {t:"Variables", q:"What is the output? `x = y = 10; print(x + y)`",
+   o:["10","1010","20","Error"], a:2,
+   e:"Chained assignment gives both variables the value 10, so the sum is 20."},
+  {t:"Variables", q:"What is the data type of the value `True`?",
+   o:["str","int","bool","char"], a:2,
+   e:"`True` and `False` are of type `bool`."},
+  {t:"Variables", q:"Which statement stores a string in the variable `x`?",
+   o:["x = 10","x = 10.0","x = \"10\"","x = True"], a:2,
+   e:"Anything inside quotes is a string, so `\"10\"` is a `str` even though it looks like a number."},
+  {t:"Variables", q:"What is the output? `a, b = 1, 2; a, b = b, a; print(a, b)`",
+   o:["1 2","2 1","2 2","1 1"], a:1,
+   e:"Python can swap values in one line. After the swap, `a` is 2 and `b` is 1."},
+
+  /* ===== Input and Output (11-20) ===== */
+  {t:"Input and Output", q:"What type of value does the `input()` function always return?",
+   o:["int","float","str","bool"], a:2,
+   e:"`input()` always returns a string. Convert it with `int()` or `float()` when you need a number."},
+  {t:"Input and Output", q:"What is the output of `print(\"Hi\", \"Bob\")`?",
+   o:["HiBob","Hi Bob","Hi, Bob","Hi\\nBob"], a:1,
+   e:"`print()` separates multiple values with a single space by default."},
+  {t:"Input and Output", q:"What is the output of `print(\"A\", \"B\", sep=\"-\")`?",
+   o:["A B","AB","A-B","A,B"], a:2,
+   e:"The `sep` argument changes the separator placed between the values."},
+  {t:"Input and Output", q:"What is the output? `print(\"Hi\", end=\"!\")` followed by `print(\"Bye\")`",
+   o:["Hi! Bye","Hi!Bye","Hi!\\nBye","Hi Bye!"], a:1,
+   e:"`end=\"!\"` replaces the default new line, so the next print continues on the same line: `Hi!Bye`."},
+  {t:"Input and Output", q:"The user types 5. What is the output? `n = int(input()); print(n * 2)`",
+   o:["55","10","5 * 2","Error"], a:1,
+   e:"`int(input())` turns \"5\" into the number 5, and `5 * 2` is 10."},
+  {t:"Input and Output", q:"The user types 5. What is the output? `x = input(); print(x * 2)`",
+   o:["10","55","25","Error"], a:1,
+   e:"`x` is the string \"5\". Multiplying a string by 2 repeats it, giving \"55\"."},
+  {t:"Input and Output", q:"Which line reads a decimal number from the user?",
+   o:["x = input(float)","x = float(input())","x = int(input.float())","x = decimal(input())"], a:1,
+   e:"Wrap `input()` with `float()` to convert the typed text into a decimal number."},
+  {t:"Input and Output", q:"What is the output of `print(\"5\" + \"3\")`?",
+   o:["8","53","\"5\" + \"3\"","Error"], a:1,
+   e:"The `+` operator joins two strings (concatenation), so you get `53`."},
+  {t:"Input and Output", q:"What is the output? `name = \"Raj\"; print(f\"Hi {name}\")`",
+   o:["Hi {name}","Hi name","Hi Raj","f\"Hi Raj\""], a:2,
+   e:"An f-string puts the value of the variable inside the curly braces."},
+  {t:"Input and Output", q:"What does `print(\"a\\nb\")` display?",
+   o:["a\\nb on one line","a and b on two separate lines","ab","Error"], a:1,
+   e:"`\\n` is the new-line character, so `b` appears on the next line."},
+
+  /* ===== Operators (21-30) ===== */
+  {t:"Operators", q:"What is the value of `10 // 3`?",
+   o:["3.33","3","4","1"], a:1,
+   e:"`//` is floor division. It gives the whole-number part of the division, which is 3."},
+  {t:"Operators", q:"What is the value of `10 % 3`?",
+   o:["3","0","1","3.33"], a:2,
+   e:"`%` gives the remainder. 10 divided by 3 leaves a remainder of 1."},
+  {t:"Operators", q:"What is the value of `2 ** 3`?",
+   o:["6","8","9","5"], a:1,
+   e:"`**` is the power operator, so `2 ** 3` means 2 x 2 x 2 = 8."},
+  {t:"Operators", q:"What is the value of `7 / 2`?",
+   o:["3","3.5","4","3.0"], a:1,
+   e:"The `/` operator always gives a float result, so `7 / 2` is 3.5."},
+  {t:"Operators", q:"What is the value of `not (True and False)`?",
+   o:["True","False","None","Error"], a:0,
+   e:"`True and False` is False, and `not False` is True."},
+  {t:"Operators", q:"What is the value of `5 == 5.0`?",
+   o:["True","False","Error","None"], a:0,
+   e:"`==` compares values, and 5 and 5.0 are equal in value."},
+  {t:"Operators", q:"What is the output? `x = 5; x += 3; print(x)`",
+   o:["5","3","8","53"], a:2,
+   e:"`x += 3` is the same as `x = x + 3`, so x becomes 8."},
+  {t:"Operators", q:"What is the value of `2 + 3 * 4`?",
+   o:["20","14","24","10"], a:1,
+   e:"Multiplication has higher precedence than addition: 3 * 4 = 12, then 2 + 12 = 14."},
+  {t:"Operators", q:"What is the value of `\"a\" in \"cat\"`?",
+   o:["True","False","\"a\"","Error"], a:0,
+   e:"The `in` operator checks membership. The letter \"a\" is inside \"cat\"."},
+  {t:"Operators", q:"What is the value of `10 > 5 and 3 > 8`?",
+   o:["True","False","10","Error"], a:1,
+   e:"`10 > 5` is True but `3 > 8` is False. `and` needs both to be True, so the result is False."}
+];
+
+const TOTAL = QUESTIONS.length;
+const LETTERS = ["A","B","C","D"];
+const answers = new Array(TOTAL).fill(null);
+let cur = 0, student = "";
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+/* Options use plain text; show \n literally as written in the data */
+const fmtOpt = s => esc(s.replace(/\\n/g,"\u21B5")).replace(/\u21B5/g,"\\n");
+
+function show(id){ ["start","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo({top:0}); }
+
+function render(){
+  const q = QUESTIONS[cur];
+  $("topicLbl").textContent = q.t;
+  $("countLbl").textContent = "Question " + (cur+1) + " of " + TOTAL;
+  const done = answers.filter(a => a !== null).length;
+  $("barFill").style.width = (done / TOTAL * 100) + "%";
+  $("qText").innerHTML = fmt(q.q);
+  $("opts").innerHTML = "<legend class='hidden'>Choose one answer</legend>" + q.o.map((text,i) =>
+    `<label class="opt ${answers[cur]===i?"sel":""}">
+       <input type="radio" name="opt" value="${i}" ${answers[cur]===i?"checked":""}>
+       <span><b>${LETTERS[i]}.</b> ${fmtOpt(text)}</span>
+     </label>`).join("");
+  document.querySelectorAll("#opts input").forEach(inp => inp.addEventListener("change", () => {
+    answers[cur] = +inp.value; $("submitErr").textContent = ""; render();
+  }));
+  $("prevBtn").disabled = cur === 0;
+  $("nextBtn").textContent = cur === TOTAL-1 ? "Submit quiz" : "Next";
+  $("dots").innerHTML = QUESTIONS.map((_,i) =>
+    `<button class="dot ${answers[i]!==null?"done":""} ${i===cur?"cur":""}" data-i="${i}" aria-label="Go to question ${i+1}">${i+1}</button>`).join("");
+  document.querySelectorAll(".dot").forEach(d => d.addEventListener("click", () => { cur = +d.dataset.i; render(); }));
+}
+
+function submit(){
+  const left = answers.map((a,i)=>a===null?i+1:null).filter(Boolean);
+  if (left.length){
+    const ok = confirm("You have " + left.length + " unanswered question(s): " + left.join(", ") + ".\nSubmit anyway?");
+    if (!ok) { $("submitErr").textContent = "Unanswered: " + left.join(", "); return; }
+  }
+  showResult();
+}
+
+function showResult(){
+  let score = 0; const topic = {};
+  QUESTIONS.forEach((q,i) => {
+    topic[q.t] = topic[q.t] || {r:0, n:0};
+    topic[q.t].n++;
+    if (answers[i] === q.a){ score++; topic[q.t].r++; }
+  });
+  const pct = Math.round(score / TOTAL * 100);
+  let grade, msg;
+  if (pct >= 90){ grade = "Excellent"; msg = "Outstanding work. Your Python basics are very strong."; }
+  else if (pct >= 75){ grade = "Very good"; msg = "Good job. Review the few questions you missed below."; }
+  else if (pct >= 50){ grade = "Pass"; msg = "You know the basics. Practise the topics with lower scores and try again."; }
+  else { grade = "Needs practice"; msg = "Read the explanations below, then try the quiz again. You can do it."; }
+
+  $("rName").textContent = student + ", here are your marks";
+  $("rScore").textContent = score;
+  $("rOut").textContent = "out of " + TOTAL + " (" + pct + "%)";
+  $("rGrade").textContent = grade;
+  $("rMsg").textContent = msg;
+  $("rTopics").innerHTML = Object.entries(topic).map(([name,v]) =>
+    `<div class="trow"><span>${name}</span><div class="tb"><i style="width:${v.r/v.n*100}%"></i></div><span>${v.r} / ${v.n}</span></div>`).join("");
+
+  $("review").innerHTML = QUESTIONS.map((q,i) => {
+    const mine = answers[i], right = mine === q.a;
+    return `<div class="rev">
+      <h3>${i+1}. ${fmt(q.q)}</h3>
+      <div class="ans ${right?"ok":"no"}">Your answer: ${mine===null?"Not answered":LETTERS[mine]+". "+fmtOpt(q.o[mine])} ${right?"(correct, 1 mark)":"(0 marks)"}</div>
+      ${right?"":`<div class="ans ok">Correct answer: ${LETTERS[q.a]}. ${fmtOpt(q.o[q.a])}</div>`}
+      <div class="ex">${fmt(q.e)}</div>
+    </div>`;
+  }).join("");
+  show("result");
+}
+
+$("startBtn").addEventListener("click", () => {
+  const n = $("name").value.trim();
+  if (!n){ $("nameErr").textContent = "Please type your name to begin."; $("name").focus(); return; }
+  student = n; $("nameErr").textContent = ""; cur = 0; show("quiz"); render();
+});
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") $("startBtn").click(); });
+$("prevBtn").addEventListener("click", () => { if (cur > 0){ cur--; render(); } });
+$("nextBtn").addEventListener("click", () => { if (cur < TOTAL-1){ cur++; render(); } else submit(); });
+$("retryBtn").addEventListener("click", () => { answers.fill(null); cur = 0; show("quiz"); render(); });
+$("printBtn").addEventListener("click", () => window.print());
+</script>
+</body>
+</html>
